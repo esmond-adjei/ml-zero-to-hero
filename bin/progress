@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Progress dashboard, study log, streaks and badges for ML Zero to Hero."""
+import argparse
+import csv
+import datetime as dt
+import os
+import random
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent.parent
+PROGRESS = ROOT / "PROGRESS.md"
+LOG = ROOT / "progress" / "log.csv"
+README = ROOT / "README.md"
+DAY = dt.timedelta(days=1)
+
+STEPS = {
+    "resources": "resources studied",
+    "paper": "paper read",
+    "exercises": "exercises implemented",
+    "notes": "NOTES.md written",
+    "graduated": "graduated",
+}
+
+RANKS = [
+    (0, "Curious Beginner"), (1, "Neuron Tinkerer"), (3, "Gradient Wrangler"), (6, "Sequence Whisperer"),
+    (10, "Convolution Crafter"), (13, "Attention Architect"), (16, "Language Model Builder"),
+    (19, "Pixel Alchemist"), (23, "Multimodal Maker"), (24, "Zero-to-Hero"),
+]
+
+MODULE_BADGES = {
+    "00": "Shape Shifter", "01": "XOR Survivor", "02": "Autograd Author", "03": "Init Whisperer",
+    "04": "Adam's Apprentice", "05": "Norm Enforcer", "06": "Name Generator", "07": "King - Man + Woman",
+    "08": "Long Short-Term Memorizer", "09": "Attention Seeker", "10": "Filter Forger", "11": "Framework Graduate",
+    "12": "Skip Connector", "13": "All You Need", "14": "Byte Pair Bard", "15": "Generative Pretrainer",
+    "16": "Compute Optimal", "17": "Llama Wrangler", "18": "Aligned", "19": "16x16 Words",
+    "20": "Latent Explorer", "21": "Noise Sculptor", "22": "Zero-Shot Shooter", "23": "Hero",
+}
+STREAK_BADGES = [(3, "Warm-up"), (7, "One Full Epoch"), (14, "Momentum"), (30, "Converged Habit"),
+                 (60, "Deep Network"), (100, "Centurion"), (365, "Year of Gradients")]
+HOUR_BADGES = [(1, "First Forward Pass"), (10, "Ten-Hour Tensor"), (25, "Quarter-Century"),
+               (50, "Fifty-Hour Fit"), (100, "Hundred-Hour Hero"), (250, "Deep Worker"), (500, "Grandmaster of Grads")]
+
+CHEERS = {
+    "fresh": [
+        "Day one. Run `bin/start 00`, study a little, then `bin/progress log 30`.",
+        "Every model in this curriculum started as random weights. So do you. Begin.",
+    ],
+    "today": [
+        "Today's session is in the bank. Your future self says thanks.",
+        "Another day of gradients flowing in the right direction.",
+        "Small steps, consistent direction: that's literally how SGD works.",
+        "Nice work. Rest is part of training too, so don't overfit tonight.",
+        "Logged. The loss curve of your knowledge keeps going down.",
+    ],
+    "pending": [
+        "Your {streak}-day streak is waiting on you. Even 20 minutes keeps it alive.",
+        "Yesterday you showed up. Show up today and the streak grows to {next}.",
+        "One small session today keeps the {streak}-day streak alive. Open a paper, read one section.",
+    ],
+    "broken": [
+        "Streaks reset; knowledge doesn't. Log a session today and start a new run.",
+        "Welcome back. Everything you learned is still there. Pick up where you left off.",
+        "Training resumed from checkpoint. Log 20 minutes today to restart the streak.",
+    ],
+}
+
+USE_COLOR = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+HEAT_COLORS = [238, 22, 28, 34, 46]
+HEAT_PLAIN = ["_", "░", "▒", "▓", "█"]
+
+
+def c(text: str, code: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
+
+
+def bar(frac: float, width: int = 28) -> str:
+    n = round(frac * width)
+    return c("█" * n, "32") + c("░" * (width - n), "90")
+
+
+def parse_progress() -> list[dict]:
+    if not PROGRESS.exists():
+        sys.exit("PROGRESS.md not found.")
+    phases: list[dict] = []
+    for i, line in enumerate(PROGRESS.read_text().splitlines()):
+        if m := re.match(r"^## (Phase .+)$", line):
+            phases.append({"name": m[1], "modules": []})
+        elif (m := re.match(r"^### Module (\d{2}): (.+)$", line)) and phases:
+            phases[-1]["modules"].append({"num": m[1], "title": m[2], "steps": []})
+        elif (m := re.match(r"^- \[([ xX])\] (.+)$", line)) and phases and phases[-1]["modules"]:
+            phases[-1]["modules"][-1]["steps"].append({"done": m[1] != " ", "label": m[2], "line": i})
+    return phases
+
+
+def modules(phases: list[dict]) -> list[dict]:
+    return [m for p in phases for m in p["modules"]]
+
+
+def graduated(module: dict) -> bool:
+    return any(s["done"] and s["label"].startswith("graduated") for s in module["steps"])
+
+
+def read_log() -> list[dict]:
+    if not LOG.exists():
+        return []
+    with LOG.open(newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def git_commit_days() -> dict[dt.date, int]:
+    cmd = ["git", "-C", str(ROOT), "log", "--format=%ad", "--date=short", "--",
+           "workspace", ":(exclude)workspace/README.md"]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    days: dict[dt.date, int] = {}
+    for d in out.split():
+        day = dt.date.fromisoformat(d)
+        days[day] = days.get(day, 0) + 1
+    return days
+
+
+def activity() -> tuple[dict[dt.date, float], dict[dt.date, int]]:
+    minutes: dict[dt.date, float] = {}
+    for row in read_log():
+        day = dt.date.fromisoformat(row["date"])
+        minutes[day] = minutes.get(day, 0) + float(row["minutes"] or 0)
+    return minutes, git_commit_days()
+
+
+def streaks(active: set[dt.date], today: dt.date) -> tuple[int, int]:
+    d = today if today in active else today - DAY
+    current = 0
+    while d in active:
+        current += 1
+        d -= DAY
+    longest = run = 0
+    prev = None
+    for day in sorted(active):
+        run = run + 1 if prev and day - prev == DAY else 1
+        longest = max(longest, run)
+        prev = day
+    return current, longest
+
+
+def state() -> dict:
+    today = dt.date.today()
+    phases = parse_progress()
+    mods = modules(phases)
+    minutes, commits = activity()
+    active = {d for d, m in minutes.items() if m > 0} | set(commits)
+    current, longest = streaks(active, today)
+    hours = sum(minutes.values()) / 60
+    grads = [m for m in mods if graduated(m)]
+    steps = [s for m in mods for s in m["steps"]]
+    now = next((m for m in mods if not graduated(m)), None)
+    rank = [name for threshold, name in RANKS if len(grads) >= threshold][-1]
+    earned = [f"{MODULE_BADGES.get(m['num'], m['num'])} (module {m['num']})" for m in grads]
+    earned += [f"{name} ({n}-day streak)" for n, name in STREAK_BADGES if longest >= n]
+    earned += [f"{name} ({n}h logged)" for n, name in HOUR_BADGES if hours >= n]
+    return {
+        "today": today, "phases": phases, "mods": mods, "minutes": minutes, "commits": commits,
+        "active": active, "streak": current, "longest": longest, "hours": hours, "grads": grads,
+        "steps_done": sum(s["done"] for s in steps), "steps_total": len(steps), "now": now,
+        "rank": rank, "badges": earned,
+    }
+
+
+def heatmap(st: dict, weeks: int = 16) -> list[str]:
+    today = st["today"]
+    start = today - dt.timedelta(days=today.weekday() + 7 * (weeks - 1))
+    rows = []
+    for r, label in enumerate(["Mon", "   ", "Wed", "   ", "Fri", "   ", "Sun"]):
+        cells = []
+        for w in range(weeks):
+            day = start + dt.timedelta(days=7 * w + r)
+            if day > today:
+                cells.append(" ")
+                continue
+            mins = st["minutes"].get(day, 0)
+            level = 0 if mins <= 0 else 1 if mins < 30 else 2 if mins < 60 else 3 if mins < 120 else 4
+            if level == 0 and st["commits"].get(day):
+                level = 1
+            cells.append(c("■", f"38;5;{HEAT_COLORS[level]}") if USE_COLOR else HEAT_PLAIN[level])
+        rows.append(f"  {label} " + " ".join(cells))
+    legend = " ".join(c("■", f"38;5;{k}") for k in HEAT_COLORS) if USE_COLOR else " ".join(HEAT_PLAIN)
+    rows.append(f"      less {legend} more")
+    return rows
+
+
+def cheer(st: dict) -> str:
+    rng = random.Random(st["today"].toordinal())
+    if not st["active"]:
+        mood = "fresh"
+    elif st["today"] in st["active"]:
+        mood = "today"
+    elif st["streak"] > 0:
+        mood = "pending"
+    else:
+        mood = "broken"
+    return rng.choice(CHEERS[mood]).format(streak=st["streak"], next=st["streak"] + 1)
+
+
+def up_next(st: dict) -> list[str]:
+    items = []
+    s = next(((n, name) for n, name in STREAK_BADGES if st["longest"] < n), None)
+    if s:
+        items.append(f"{s[1]}: reach a {s[0]}-day streak ({s[0] - st['streak']} more days from today's run)")
+    h = next(((n, name) for n, name in HOUR_BADGES if st["hours"] < n), None)
+    if h:
+        items.append(f"{h[1]}: {h[0] - st['hours']:.1f} more hours")
+    if st["now"]:
+        items.append(f"{MODULE_BADGES.get(st['now']['num'], '')}: graduate module {st['now']['num']}")
+    return items
+
+
+def dashboard() -> None:
+    st = state()
+    total = len(st["mods"])
+    print()
+    print(c("  ML Zero to Hero", "1;36") + f"   Rank: {c(st['rank'], '1;33')}   ({len(st['grads'])}/{total} modules graduated)")
+    print()
+    frac = st["steps_done"] / max(st["steps_total"], 1)
+    print(f"  Overall  {bar(frac)} {frac:4.0%}  ({st['steps_done']}/{st['steps_total']} steps)")
+    width = max(len(p["name"]) for p in st["phases"])
+    for p in st["phases"]:
+        steps = [s for m in p["modules"] for s in m["steps"]]
+        pf = sum(s["done"] for s in steps) / max(len(steps), 1)
+        tick = c(" done!", "32") if pf == 1 else ""
+        print(f"  {p['name']:<{width}} {bar(pf, 14)} {pf:4.0%}{tick}")
+    print()
+    if st["now"]:
+        nxt = next((s["label"] for s in st["now"]["steps"] if not s["done"]), "graduation")
+        print(f"  Now on   {c('Module ' + st['now']['num'] + ': ' + st['now']['title'], '1')}")
+        print(f"  Next     {nxt}")
+    else:
+        print(c("  Every module graduated. You went from zero to hero!", "1;32"))
+    print()
+    streak = ("🔥 " if st["streak"] else "") + f"{st['streak']} days"
+    print(f"  Streak   {c(streak, '1;31')}   longest {st['longest']}   active days {len(st['active'])}"
+          f"   hours logged {st['hours']:.1f}")
+    print()
+    for row in heatmap(st):
+        print(row)
+    print()
+    if st["badges"]:
+        print(f"  🏅 Badges ({len(st['badges'])}): " + ", ".join(st["badges"]))
+    else:
+        print("  🏅 Badges: none yet. Your first one is a single logged hour away.")
+    for item in up_next(st):
+        print(f"     Up next: {item}")
+    print()
+    print("  " + c(cheer(st), "3;36"))
+    print()
+
+
+def find_module(phases: list[dict], num: str) -> dict:
+    num = num.zfill(2)
+    for m in modules(phases):
+        if m["num"] == num:
+            return m
+    sys.exit(f"No module {num} in PROGRESS.md.")
+
+
+def celebrate_new(before: list[str], after: list[str]) -> None:
+    for b in after:
+        if b not in before:
+            print(c(f"  🎉 Badge unlocked: {b}", "1;33"))
+
+
+def cmd_log(args: argparse.Namespace) -> None:
+    before = state()
+    day = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
+    module = args.module.zfill(2) if args.module else (before["now"]["num"] if before["now"] else "")
+    LOG.parent.mkdir(exist_ok=True)
+    new_file = not LOG.exists()
+    with LOG.open("a", newline="") as f:
+        w = csv.writer(f)
+        if new_file:
+            w.writerow(["date", "minutes", "module", "note"])
+        w.writerow([day.isoformat(), f"{args.minutes:g}", module, " ".join(args.note)])
+    after = state()
+    print(f"\n  Logged {args.minutes:g} min" + (f" on module {module}" if module else "") + f" for {day}.")
+    print(f"  🔥 Streak: {after['streak']} days (longest {after['longest']}). Total: {after['hours']:.1f} h.")
+    celebrate_new(before["badges"], after["badges"])
+    print("  " + c(cheer(after), "3;36") + "\n")
+    update_readme(after)
+
+
+def cmd_done(args: argparse.Namespace) -> None:
+    if args.step not in STEPS:
+        sys.exit(f"Step must be one of: {', '.join(STEPS)}")
+    before = state()
+    module = find_module(before["phases"], args.module)
+    step = next((s for s in module["steps"] if s["label"].startswith(STEPS[args.step])), None)
+    if step is None:
+        sys.exit(f"Step '{args.step}' not found under module {module['num']}.")
+    lines = PROGRESS.read_text().splitlines()
+    line = lines[step["line"]]
+    if args.undo:
+        line = line.replace("- [x]", "- [ ]").replace("- [X]", "- [ ]")
+        line = re.sub(r"\(date: [^)]*\)", "(date: ____)", line)
+    else:
+        line = line.replace("- [ ]", "- [x]")
+        line = line.replace("(date: ____)", f"(date: {dt.date.today().isoformat()})")
+    lines[step["line"]] = line
+    PROGRESS.write_text("\n".join(lines) + "\n")
+    after = state()
+    verb = "Unticked" if args.undo else "Ticked"
+    print(f"\n  {verb}: module {module['num']}, {step['label'].split(' (')[0]}.")
+    if not args.undo and args.step == "graduated":
+        print(c(f"  🎓 Module {module['num']} graduated! {module['title']} is yours now.", "1;32"))
+        print(f"  Rank: {after['rank']}.")
+        if after["now"]:
+            print(f"  Next adventure: Module {after['now']['num']}: {after['now']['title']}. Run `bin/start {after['now']['num']}`.")
+    celebrate_new(before["badges"], after["badges"])
+    print(f"  Overall: {after['steps_done']}/{after['steps_total']} steps.\n")
+    update_readme(after)
+
+
+def shield(label: str, message: str, color: str) -> str:
+    esc = lambda s: quote(s.replace("-", "--").replace("_", "__"), safe="")
+    return f"![{label}](https://img.shields.io/badge/{esc(label)}-{esc(message)}-{color})"
+
+
+def update_readme(st: dict) -> None:
+    text = README.read_text()
+    if "<!-- progress:start -->" not in text:
+        return
+    pct = round(100 * st["steps_done"] / max(st["steps_total"], 1))
+    now = f"Module {st['now']['num']}: {st['now']['title']}" if st["now"] else "graduated from everything"
+    block = "\n".join([
+        "<!-- progress:start -->",
+        " ".join([
+            shield("progress", f"{pct}%", "brightgreen" if pct >= 50 else "green" if pct else "lightgrey"),
+            shield("modules", f"{len(st['grads'])}/{len(st['mods'])}", "blue"),
+            shield("streak", f"{st['streak']} days", "orange"),
+            shield("hours", f"{st['hours']:.0f}", "purple"),
+            shield("rank", st["rank"], "yellow"),
+        ]),
+        "",
+        f"**Now on:** {now}. *Updated by `bin/progress` on {st['today'].isoformat()}.*",
+        "<!-- progress:end -->",
+    ])
+    README.write_text(re.sub(r"<!-- progress:start -->.*?<!-- progress:end -->", block, text, flags=re.S))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="bin/progress", description="Dashboard, study log, streaks and badges.")
+    sub = p.add_subparsers(dest="cmd")
+    lg = sub.add_parser("log", help="log a study session: bin/progress log 45 derived the softmax gradient")
+    lg.add_argument("minutes", type=float)
+    lg.add_argument("note", nargs="*")
+    lg.add_argument("--module", help="defaults to your current module")
+    lg.add_argument("--date", help="YYYY-MM-DD, defaults to today")
+    dn = sub.add_parser("done", help="tick a step: bin/progress done 03 paper")
+    dn.add_argument("module")
+    dn.add_argument("step", help=" | ".join(STEPS))
+    dn.add_argument("--undo", action="store_true")
+    sub.add_parser("readme", help="refresh the progress block in README.md")
+    args = p.parse_args()
+    if args.cmd == "log":
+        cmd_log(args)
+    elif args.cmd == "done":
+        cmd_done(args)
+    elif args.cmd == "readme":
+        update_readme(state())
+        print("README progress block refreshed.")
+    else:
+        dashboard()
+
+
+if __name__ == "__main__":
+    main()

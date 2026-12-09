@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Copies a module's templates into workspace/ without ever overwriting your work.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+num="${1:?usage: bin/start <module number, e.g. 03>}"
+src="$(ls -d "$root"/modules/"$num"-*/ 2>/dev/null | head -n1)"
+[ -n "$src" ] || { echo "No module $num"; exit 1; }
+name="$(basename "$src")"
+dest="$root/workspace/$name"
+[ -e "$dest" ] && { echo "workspace/$name already exists; not touching it."; exit 1; }
+
+mkdir -p "$dest" "$root/workspace/forge"
+cp "$root/templates/NOTES.md" "$dest/NOTES.md"
+cd "$src/exercises"
+find . -type f | while read -r f; do
+  f="${f#./}"
+  case "$f" in
+    forge/*) target="$root/workspace/$f" ;;
+    *)       target="$dest/$f" ;;
+  esac
+  if [ -e "$target" ]; then echo "  skip (exists): ${target#"$root"/}"; continue; fi
+  mkdir -p "$(dirname "$target")"
+  cp "$f" "$target"
+  echo "  + ${target#"$root"/}"
+done
+echo "Started $name. Read modules/$name/README.md first."
+echo "Log each study session with: bin/progress log <minutes> [note]"
