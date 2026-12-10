@@ -5,7 +5,7 @@
 **The story.** You've now built, by hand, every core idea inside a deep-learning framework: tensors, a dynamic autograd graph, modules, optimisers, convolutions. What you haven't got is speed: GPUs, fused kernels, memory management. PyTorch's design bet was "define-by-run": the graph is built as Python executes, exactly like your `forge`. This module is a **parity check**. You prove your library computes the same numbers as PyTorch, then retire it and keep the speed.
 
 **Prerequisites:** 10 (and everything before it).
-**Toolbox:** `torch`, `torchvision` (datasets only), `numpy`, `matplotlib`. Install with `pip install torch torchvision`.
+**Toolbox:** `torch`, `torchvision` (datasets only), `numpy`, `matplotlib`. Install by adding `"torch"` to `default-groups` in `pyproject.toml`, then running `uv sync`.
 
 ## The earn-it rule, made concrete
 
@@ -53,6 +53,10 @@ It's short and readable.
 | `custom_function.py` | Your im2col convolution as a `torch.autograd.Function` |
 | `train_loop.py` | A reusable PyTorch training/eval loop with checkpointing |
 | `benchmark.py` | Timing: `forge` vs PyTorch CPU vs PyTorch GPU |
+
+> *Beware of bugs in the above code; I have only proved it correct, not tried it.*
+>
+> Donald Knuth, memo to Peter van Emde Boas, 1977
 
 ## Graduation challenge
 

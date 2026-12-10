@@ -36,6 +36,10 @@
 - Horace He, [*Making Deep Learning Go Brrrr From First Principles*](https://horace.io/brrr_intro.html) (again, now with numbers).
 - Sardana et al. (2023), [*Beyond Chinchilla-Optimal: Accounting for Inference*](https://arxiv.org/abs/2401.00448)
 
+> *The biggest lesson that can be read from 70 years of AI research is that general methods that leverage computation are ultimately the most effective, and by a large margin.*
+>
+> Rich Sutton, "The Bitter Lesson", 2019
+
 ## Exercises
 
 | File | You build |

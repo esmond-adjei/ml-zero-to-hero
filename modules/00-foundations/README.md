@@ -69,6 +69,10 @@ Data: download the four MNIST `.gz` files listed in [`data/README.md`](../../dat
 - [ ] `load_mnist` returns arrays of shapes `(60000, 28, 28)`, `(60000,)`, `(10000, 28, 28)`, `(10000,)`. You plotted a grid of 25 digits with their labels.
 - [ ] Your `cross_entropy(p, p)` equals `entropy(p)`, and `kl(p, q) ≥ 0` for 1000 random pairs.
 
+> *I learned very early the difference between knowing the name of something and knowing something.*
+>
+> Richard Feynman, What Do You Care What Other People Think?, 1988
+
 ## Feynman checks (answer in NOTES.md without looking)
 
 1. Why does a central difference beat a forward difference? What goes wrong when `h = 1e-15`?

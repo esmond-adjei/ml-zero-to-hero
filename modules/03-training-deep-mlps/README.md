@@ -25,6 +25,10 @@
 - Pass 2: the sections on activation saturation with sigmoid vs tanh vs softsign, and the variance analysis that leads to **normalised initialisation**. Derive the variance formula yourself.
 - Pass 3: reproduce their per-layer activation/gradient histograms with your own network (graduation).
 
+> *The qualities that in my experience correlate most strongly to success in deep learning are patience and attention to detail.*
+>
+> Andrej Karpathy, "A Recipe for Training Neural Networks", 2019
+
 ## Additional resources
 
 - He et al. (2015), [*Delving Deep into Rectifiers*](https://arxiv.org/abs/1502.01852), section 2.2 (He/Kaiming initialisation).

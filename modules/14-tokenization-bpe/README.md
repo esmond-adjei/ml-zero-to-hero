@@ -5,7 +5,7 @@
 **The story.** Word-level models choke on words they've never seen, and character-level models make sequences painfully long. Sennrich et al. borrowed a 1994 data-compression algorithm, **byte-pair encoding**: start from characters and repeatedly merge the most frequent adjacent pair. Common words become single tokens, rare words split into meaningful pieces, and nothing is ever out of vocabulary. GPT-2 moved BPE onto raw **bytes**, and that's still how almost every LLM reads text. Many LLM oddities (bad arithmetic, trouble spelling, trailing-space bugs) are tokenizer artefacts. In this module you build a GPT-2-style tokenizer.
 
 **Prerequisites:** 06 (and Python string/bytes handling).
-**Toolbox:** Python stdlib, `regex` (pip, for Unicode categories), `numpy`. `tiktoken` only to **compare** against at the end.
+**Toolbox:** Python stdlib, `regex` (for Unicode categories; add `"llm"` to `default-groups` in `pyproject.toml`, then `uv sync`), `numpy`. `tiktoken` only to **compare** against at the end.
 
 ## Learning path (basic → advanced)
 

@@ -1,7 +1,0 @@
-numpy>=1.26
-matplotlib>=3.8
-jupyter
-# Module 11 onward:
-# torch torchvision
-# Module 14 onward (comparison / weight loading only, never for modelling):
-# tiktoken transformers datasets safetensors

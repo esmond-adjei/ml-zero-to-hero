@@ -48,14 +48,18 @@ flowchart LR
 
 ### Quick start
 
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python 3.12 for you if you don't have it.
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv sync                                # creates .venv with numpy, matplotlib and jupyter
 export PYTHONPATH="$PWD/workspace"     # so `import forge` works everywhere
 bin/start 00                           # copies module 00 templates into workspace/
+uv run python path/to/script.py        # or `source .venv/bin/activate` and use python directly
 ```
 
 Then open [`modules/00-foundations/README.md`](modules/00-foundations/README.md).
+
+Later modules need more packages, kept in optional groups in `pyproject.toml`: `torch` from module 11 and `llm` from module 14. When you reach one, add it to `default-groups` in `pyproject.toml` and run `uv sync` again. A plain `uv sync` removes any group that isn't listed there. On Colab or Kaggle, torch and transformers come preinstalled; `pip install` anything else you need.
 
 ### Tracking progress, streaks and badges
 

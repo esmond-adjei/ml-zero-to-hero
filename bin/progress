@@ -77,6 +77,16 @@ def c(text: str, code: str) -> str:
     return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
 
 
+def maybe_quote(chance: float) -> None:
+    quotes = ROOT / "bin" / "quotes.tsv"
+    if random.random() >= chance or not quotes.exists():
+        return
+    rows = [l.split("\t") for l in quotes.read_text().splitlines() if l and not l.startswith("#")]
+    text, author, source = random.choice(rows)
+    print(c(f"  ❝ {text} ❞", "3;35"))
+    print(c(f"      {author}, {source}", "2") + "\n")
+
+
 def bar(frac: float, width: int = 28) -> str:
     n = round(frac * width)
     return c("█" * n, "32") + c("░" * (width - n), "90")
@@ -257,6 +267,7 @@ def dashboard() -> None:
     print()
     print("  " + c(cheer(st), "3;36"))
     print()
+    maybe_quote(0.25)
 
 
 def find_module(phases: list[dict], num: str) -> dict:
@@ -289,6 +300,7 @@ def cmd_log(args: argparse.Namespace) -> None:
     print(f"  🔥 Streak: {after['streak']} days (longest {after['longest']}). Total: {after['hours']:.1f} h.")
     celebrate_new(before["badges"], after["badges"])
     print("  " + c(cheer(after), "3;36") + "\n")
+    maybe_quote(0.25)
     update_readme(after)
 
 
@@ -320,6 +332,8 @@ def cmd_done(args: argparse.Namespace) -> None:
             print(f"  Next adventure: Module {after['now']['num']}: {after['now']['title']}. Run `bin/start {after['now']['num']}`.")
     celebrate_new(before["badges"], after["badges"])
     print(f"  Overall: {after['steps_done']}/{after['steps_total']} steps.\n")
+    if not args.undo:
+        maybe_quote(0.6 if args.step == "graduated" else 0.2)
     update_readme(after)
 
 

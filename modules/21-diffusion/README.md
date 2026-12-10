@@ -50,6 +50,10 @@ MNIST or Fashion-MNIST (28×28, fast), then CIFAR-10 (32×32) if you have GPU ti
 | `ddpm.py` | Training loss (Algorithm 1), ancestral sampler (Algorithm 2), DDIM sampler |
 | `guidance.py` | Class conditioning with label dropout, classifier-free guidance at sampling |
 
+> *It's gonna take a while. It's normal to take a while. You've just gotta fight your way through.*
+>
+> Ira Glass, on the gap between taste and skill, 2009
+
 ## Graduation challenge
 
 - [ ] Forward-process check: a strip of one image at t = 0, 100, …, 1000. The empirical mean/variance of `q_sample` at a fixed t matches the closed form.

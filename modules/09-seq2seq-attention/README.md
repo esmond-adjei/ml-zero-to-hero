@@ -25,6 +25,10 @@
 - Pass 2: **section 3 ("Learning to Align and Translate")** and **appendix A** (model details). Write down every equation with tensor shapes.
 - Pass 3: compare their alignment plots with yours.
 
+> *Don't just read it; fight it! Ask your own questions, look for your own examples, discover your own proofs.*
+>
+> Paul Halmos, I Want to Be a Mathematician, 1985
+
 ## Additional resources
 
 - Sutskever, Vinyals & Le (2014), [*Sequence to Sequence Learning with Neural Networks*](https://arxiv.org/abs/1409.3215): the encoder–decoder baseline.

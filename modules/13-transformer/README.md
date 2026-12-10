@@ -53,6 +53,10 @@
 - [ ] Reversal of random strings of length 20–40: ≥ 95% exact match. Attention heatmaps show the anti-diagonal.
 - [ ] Plot of the paper's warmup schedule for `d_model = 512, warmup = 4000`.
 
+> *We can only see a short distance ahead, but we can see plenty there that needs to be done.*
+>
+> Alan Turing, "Computing Machinery and Intelligence", 1950
+
 ## Feynman checks
 
 1. Why scale by √dₖ? What happens to softmax without it when dₖ is large?

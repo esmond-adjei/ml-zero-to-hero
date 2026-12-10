@@ -43,6 +43,10 @@ It's short, so read it all.
 | `train_moons.py` | Two-moons dataset, losses, training loop, decision-boundary plot |
 | `draw_graph.py` | Render a computation graph (optional but strongly recommended; needs `graphviz`) |
 
+> *What I cannot create, I do not understand.*
+>
+> Richard Feynman, on his Caltech blackboard, 1988
+
 ## Graduation challenge
 
 - [ ] For 5 random expressions combining `+ - * / ** tanh exp relu` (including a node used twice), every `Value.grad` matches `forge.gradcheck` with `rel_error < 1e-6`.

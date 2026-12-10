@@ -1,0 +1,21 @@
+[project]
+name = "ml-zero-to-hero"
+version = "0.1.0"
+description = "From a single neuron to a vision-language model, one landmark paper at a time."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+]
+
+[dependency-groups]
+dev = ["jupyter"]
+# Module 11 onward.
+torch = ["torch", "torchvision"]
+# Module 14 onward: comparison and weight loading only, never for modelling.
+llm = ["regex", "tiktoken", "transformers", "datasets", "safetensors"]
+
+[tool.uv]
+package = false
+# A plain `uv sync` removes groups not listed here; add "torch" at module 11 and "llm" at module 14.
+default-groups = ["dev"]

@@ -37,6 +37,10 @@
 
 `text8` (the first 100M characters of Wikipedia, cleaned). Start with the first ~5M tokens while debugging.
 
+> *To deal with hyper-planes in a 14-dimensional space, visualize a 3-D space and say 'fourteen' to yourself very loudly. Everyone does it.*
+>
+> Geoffrey Hinton, Neural Networks for Machine Learning (Coursera), 2012
+
 ## Exercises
 
 | File | You build |

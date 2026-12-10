@@ -35,6 +35,10 @@
 - van den Oord et al. (2017), [*Neural Discrete Representation Learning*](https://arxiv.org/abs/1711.00937) (VQ-VAE).
 - UDL ch. 17 (VAEs) and ch. 15 (GANs).
 
+> *Essentially, all models are wrong, but some are useful.*
+>
+> George E. P. Box, Empirical Model-Building and Response Surfaces, 1987
+
 ## Data
 
 MNIST, then Fashion-MNIST.

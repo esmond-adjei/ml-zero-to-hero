@@ -64,6 +64,10 @@ Tiny Shakespeare (~1 MB). See [`data/README.md`](../../data/README.md).
 3. Why initialise the forget-gate bias to a positive value?
 4. What does truncated BPTT give up, and why carry the hidden state across batches anyway?
 
+> *Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.*
+>
+> Samuel Beckett, Worstward Ho, 1983
+
 ## Stretch
 
 - Find "interpretable cells" in your char-LSTM, as Karpathy's blog does: a unit that tracks quotes or line position.

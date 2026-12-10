@@ -61,6 +61,10 @@
 3. Why do VLMs hallucinate objects, and how would you reduce it?
 4. Trace one image from pixels to the LLM's next-token logits, naming every module you wrote along the way.
 
+> *The best way to predict the future is to invent it.*
+>
+> Alan Kay, Xerox PARC, 1971
+
 ## After this
 
 Look at the **After graduation** list in the [main README](../../README.md). You've built everything in this curriculum from scratch. Pick a frontier, read its landmark paper, and design your own module in the same format.
