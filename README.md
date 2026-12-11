@@ -5,9 +5,9 @@ From a single neuron to a vision-language model, one landmark paper at a time, w
 You only need to know **Python** and high-school maths. Everything else is built up here, in order.
 
 <!-- progress:start -->
-![progress](https://img.shields.io/badge/progress-0%25-lightgrey) ![modules](https://img.shields.io/badge/modules-0%2F24-blue) ![streak](https://img.shields.io/badge/streak-0%20days-orange) ![hours](https://img.shields.io/badge/hours-0-purple) ![rank](https://img.shields.io/badge/rank-Curious%20Beginner-yellow)
+![progress](https://img.shields.io/badge/progress-2%25-green) ![modules](https://img.shields.io/badge/modules-0%2F24-blue) ![streak](https://img.shields.io/badge/streak-1%20days-orange) ![hours](https://img.shields.io/badge/hours-3-purple) ![rank](https://img.shields.io/badge/rank-Curious%20Beginner-yellow)
 
-**Now on:** Module 00: Math & NumPy toolkit. *Updated by `bin/progress` on 2026-12-09.*
+**Now on:** Module 00: Math & NumPy toolkit. *Updated by `bin/progress` on 2026-12-11.*
 <!-- progress:end -->
 
 ---

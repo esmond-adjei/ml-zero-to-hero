@@ -6,10 +6,10 @@ Run `bin/progress` for your dashboard: streaks, heatmap, badges and what's next.
 ## Phase 0: Foundations
 
 ### Module 00: Math & NumPy toolkit
-- [ ] resources studied
-- [ ] paper read (3 passes)
+- [x] resources studied
+- [x] paper read (3 passes)
 - [ ] exercises implemented
-- [ ] NOTES.md written
+- [x] NOTES.md written
 - [ ] graduated (date: ____)
 
 ## Phase 1: Neural networks from scratch
