@@ -76,6 +76,17 @@ bin/progress done 03 paper --undo         # untick a step
 - **Ranks** climb from *Curious Beginner* to *Zero-to-Hero* as you graduate modules.
 - `log` and `done` also refresh the progress badges at the top of this README, so your GitHub page shows your journey. Commit and push them along with your work.
 
+### The website
+
+The curriculum and your notes are also a website, built with MkDocs Material and published to GitHub Pages on every push to `main`.
+
+```bash
+bin/site            # preview at http://127.0.0.1:8000/ml-zero-to-hero/, reloads as you edit
+bin/site build      # build into .site/out
+```
+
+Notes written in Obsidian, including Zotero annotation exports, are converted as the site is built, so `![[embeds]]`, `[[wikilinks]]` and callouts all render.
+
 ### How to read a paper
 
 Use the three-pass method from S. Keshav's [*How to Read a Paper*](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf):

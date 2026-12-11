@@ -9,3 +9,4 @@ data/*
 *.safetensors
 checkpoints/
 runs/
+.site/

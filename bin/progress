@@ -6,8 +6,11 @@ import datetime as dt
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
+import textwrap
+import time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -77,14 +80,54 @@ def c(text: str, code: str) -> str:
     return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
 
 
-def maybe_quote(chance: float) -> None:
+CURSOR = "▌"
+
+
+def typewrite(lines: list[tuple[str, str]], delay: float) -> None:
+    """Type each (text, ansi code) line with a trailing block cursor that blinks, then stays."""
+    if not USE_COLOR:
+        print("\n".join(text for text, _ in lines))
+        return
+    out = sys.stdout
+    out.write("\033[?25l")
+    try:
+        for n, (text, code) in enumerate(lines):
+            out.write(f"\033[{code}m")
+            for i, ch in enumerate(text):
+                out.write(ch + CURSOR + "\b")
+                out.flush()
+                time.sleep(delay * (6 if ch in ".,;!?" and i > 2 else 1))
+            if n < len(lines) - 1:
+                out.write(" \b\033[0m\n")
+        for on in (False, True, False):
+            out.write((CURSOR if on else " ") + "\b")
+            out.flush()
+            time.sleep(0.3)
+        out.write(CURSOR + "\033[0m\n")
+    except KeyboardInterrupt:
+        out.write("\033[0m\n")
+    finally:
+        out.write("\033[?25h")
+        out.flush()
+
+
+def show_quote() -> None:
     quotes = ROOT / "bin" / "quotes.tsv"
-    if random.random() >= chance or not quotes.exists():
+    if not quotes.exists():
         return
     rows = [l.split("\t") for l in quotes.read_text().splitlines() if l and not l.startswith("#")]
     text, author, source = random.choice(rows)
-    print(c(f"  ❝ {text} ❞", "3;35"))
-    print(c(f"      {author}, {source}", "2") + "\n")
+    width = min(shutil.get_terminal_size().columns, 100) - 6
+    body = textwrap.wrap(f"❝ {text} ❞", width, initial_indent="  ", subsequent_indent="    ")
+    lines = [(l, "3;35") for l in body] + [(f"      {author}, {source}", "2")]
+    print()
+    typewrite(lines, delay=min(0.03, 1.5 / sum(len(l) for l, _ in lines)))
+    print()
+
+
+def maybe_quote(chance: float) -> None:
+    if random.random() < chance:
+        show_quote()
 
 
 def bar(frac: float, width: int = 28) -> str:
@@ -377,11 +420,14 @@ def main() -> None:
     dn.add_argument("step", help=" | ".join(STEPS))
     dn.add_argument("--undo", action="store_true")
     sub.add_parser("readme", help="refresh the progress block in README.md")
+    sub.add_parser("quote", help="show a random quote")
     args = p.parse_args()
     if args.cmd == "log":
         cmd_log(args)
     elif args.cmd == "done":
         cmd_done(args)
+    elif args.cmd == "quote":
+        show_quote()
     elif args.cmd == "readme":
         update_readme(state())
         print("README progress block refreshed.")

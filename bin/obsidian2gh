@@ -42,7 +42,7 @@ def find_target(name: str, note: Path) -> Path | None:
                 return direct
     for cand in candidates:
         hits = sorted(note.parent.rglob(Path(cand).name)) or sorted(ROOT.rglob(Path(cand).name))
-        hits = [h for h in hits if ".git" not in h.parts and ".venv" not in h.parts]
+        hits = [h for h in hits if not {".git", ".venv", ".site"} & set(h.parts)]
         if hits:
             return hits[0]
     return None

@@ -14,6 +14,8 @@ dev = ["jupyter"]
 torch = ["torch", "torchvision"]
 # Module 14 onward: comparison and weight loading only, never for modelling.
 llm = ["regex", "tiktoken", "transformers", "datasets", "safetensors"]
+# Website: bin/site serve|build.
+site = ["mkdocs-material", "markdown-callouts"]
 
 [tool.uv]
 package = false

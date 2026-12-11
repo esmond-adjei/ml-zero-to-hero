@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Usage: bin/site [serve|build] [mkdocs args...]   (default: serve at http://127.0.0.1:8000)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cmd="${1:-serve}"
+[ $# -gt 0 ] && shift
+uv run -q --only-group site python bin/site_hooks.py
+exec uv run -q --only-group site mkdocs "$cmd" "$@"

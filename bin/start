@@ -25,8 +25,4 @@ find . -type f | while read -r f; do
 done
 echo "Started $name. Read modules/$name/README.md first."
 echo "Log each study session with: bin/progress log <minutes> [note]"
-if (( RANDOM % 3 == 0 )); then
-  awk -F'\t' -v seed="$RANDOM" '!/^#/ && NF==3 { q[++n] = $0 }
-    END { srand(seed); split(q[int(rand() * n) + 1], f, "\t"); printf "\n  \"%s\"\n      %s, %s\n", f[1], f[2], f[3] }' \
-    "$root/bin/quotes.tsv"
-fi
+if (( RANDOM % 3 == 0 )); then "$root/bin/progress" quote; fi
